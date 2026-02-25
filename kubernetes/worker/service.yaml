@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: worker
+  namespace: distro-fs
+spec:
+  selector:
+    app: worker
+  ports:
+    - port: 9001
+      targetPort: 9001

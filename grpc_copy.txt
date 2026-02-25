@@ -1,0 +1,1 @@
+DistroFS sample file for local upload and download tests.

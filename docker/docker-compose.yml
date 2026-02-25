@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  master1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.master
+    command: ["--id", "master1", "--http-port", "8081", "--data-dir", "/data/master1"]
+    ports:
+      - "8081:8081"
+    volumes:
+      - master1-data:/data/master1
+
+  worker1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    command: ["--id", "worker1", "--port", "9001", "--master", "http://master1:8081", "--data-dir", "/data/worker1"]
+    ports:
+      - "9001:9001"
+    volumes:
+      - worker1-data:/data/worker1
+    depends_on:
+      - master1
+
+  worker2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    command: ["--id", "worker2", "--port", "9002", "--master", "http://master1:8081", "--data-dir", "/data/worker2"]
+    ports:
+      - "9002:9002"
+    volumes:
+      - worker2-data:/data/worker2
+    depends_on:
+      - master1
+
+volumes:
+  master1-data:
+  worker1-data:
+  worker2-data:

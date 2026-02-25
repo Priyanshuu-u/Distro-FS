@@ -1,0 +1,11 @@
+id: master1
+grpc_port: 8080
+http_port: 8081
+data_dir: ./data/master
+raft:
+  election_min: 150ms
+  election_max: 300ms
+  heartbeat_interval: 50ms
+placement:
+  virtual_nodes: 150
+  replication_factor: 3

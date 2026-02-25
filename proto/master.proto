@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package distrofs.v1;
+
+option go_package = "distro-fs/proto/gen;gen";
+
+import "common.proto";
+
+service MasterService {
+  rpc UploadFile(UploadRequest) returns (UploadResponse);
+  rpc DownloadFile(DownloadRequest) returns (DownloadResponse);
+  rpc DeleteFile(DeleteRequest) returns (DeleteResponse);
+  rpc ListFiles(ListRequest) returns (ListResponse);
+  rpc GetFileInfo(FileInfoRequest) returns (FileMetadata);
+
+  rpc AllocateChunks(AllocateRequest) returns (AllocateResponse);
+  rpc ReportChunkCompletion(ChunkCompletionRequest) returns (ChunkCompletionResponse);
+
+  rpc RegisterNode(RegisterRequest) returns (RegisterResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
+
+  rpc TriggerReplication(ReplicationRequest) returns (ReplicationResponse);
+  rpc GetReplicationStatus(ReplicationStatusRequest) returns (ReplicationStatusResponse);
+
+  rpc GetClusterStatus(ClusterStatusRequest) returns (ClusterStatusResponse);
+  rpc RebalanceCluster(RebalanceRequest) returns (RebalanceResponse);
+  rpc GarbageCollect(GCRequest) returns (GCResponse);
+}
+
+message UploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  int64 chunk_size = 3;
+  bool enable_deduplication = 4;
+  bool enable_compression = 5;
+  bool enable_encryption = 6;
+  int32 replication_factor = 7;
+  bool use_erasure_coding = 8;
+  map<string, string> metadata = 9;
+}
+
+message ChunkAllocation {
+  string chunk_id = 1;
+  int32 chunk_index = 2;
+  repeated string target_nodes = 3;
+  repeated string target_addresses = 4;
+}
+
+message UploadResponse {
+  string file_id = 1;
+  repeated ChunkAllocation chunk_allocations = 2;
+}
+
+message DownloadRequest {
+  string file_id = 1;
+}
+
+message DownloadResponse {
+  FileMetadata file = 1;
+}
+
+message DeleteRequest {
+  string file_id = 1;
+}
+
+message DeleteResponse {
+  bool success = 1;
+}
+
+message ListRequest {
+  string prefix = 1;
+}
+
+message ListResponse {
+  repeated FileMetadata files = 1;
+}
+
+message FileInfoRequest {
+  string file_id = 1;
+}
+
+message AllocateRequest {
+  string file_id = 1;
+  int32 chunks = 2;
+}
+
+message AllocateResponse {
+  repeated ChunkAllocation chunk_allocations = 1;
+}
+
+message ChunkCompletionRequest {
+  string file_id = 1;
+  string chunk_id = 2;
+  string checksum = 3;
+}
+
+message ChunkCompletionResponse {
+  bool success = 1;
+}
+
+message RegisterRequest {
+  string node_id = 1;
+  string address = 2;
+  string node_type = 3;
+  int64 total_space = 4;
+  int64 used_space = 5;
+}
+
+message RegisterResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  int64 total_space = 2;
+  int64 used_space = 3;
+  repeated string chunk_ids = 4;
+}
+
+message HeartbeatResponse {
+  bool success = 1;
+}
+
+message ListNodesRequest {}
+
+message ListNodesResponse {
+  repeated NodeInfo nodes = 1;
+}
+
+message ReplicationRequest {
+  string chunk_id = 1;
+}
+
+message ReplicationResponse {
+  bool accepted = 1;
+}
+
+message ReplicationStatusRequest {
+  string chunk_id = 1;
+}
+
+message ReplicationStatusResponse {
+  string status = 1;
+}
+
+message ClusterStatusRequest {}
+
+message ClusterStatusResponse {
+  int32 active_nodes = 1;
+  int32 dead_nodes = 2;
+  int64 total_files = 3;
+  int64 total_chunks = 4;
+  int64 used_space = 5;
+  int64 total_space = 6;
+}
+
+message RebalanceRequest {}
+
+message RebalanceResponse {
+  bool started = 1;
+}
+
+message GCRequest {}
+
+message GCResponse {
+  bool started = 1;
+}

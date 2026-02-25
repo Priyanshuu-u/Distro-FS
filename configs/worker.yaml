@@ -1,0 +1,7 @@
+id: worker1
+grpc_port: 9000
+http_port: 9001
+master_grpc: localhost:8080
+master_http: http://localhost:8081
+data_dir: ./data/worker1
+cache_size: 1073741824
