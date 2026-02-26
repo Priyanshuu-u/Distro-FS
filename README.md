@@ -2,6 +2,8 @@
 
 Production-grade distributed file system baseline with Raft-backed metadata, consistent hashing, replication-aware upload planning, and worker chunk storage.
 
+Video Demo: https://youtu.be/49OZCwxCXow?si=qiHZO7fuiJg2mz6X
+
 ## Highlights
 
 - Raft core package with leader election and log replication (`pkg/raft`)
